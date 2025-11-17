@@ -1,10 +1,11 @@
 import Navigation from "@/components/Navigation";
-import Hero from "@/components/Hero";
+import HeroFuture from "@/components/HeroFuture";
 import About from "@/components/About";
+import TechEcosystem from "@/components/TechEcosystem";
 import Services from "@/components/Services";
 import CaseStudies from "@/components/CaseStudies";
-import Team from "@/components/Team";
-import Contact from "@/components/Contact";
+import TeamOrbs from "@/components/TeamOrbs";
+import ContactTerminal from "@/components/ContactTerminal";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -12,9 +13,12 @@ const Index = () => {
     <div className="min-h-screen">
       <Navigation />
       <main>
-        <Hero />
+        <HeroFuture />
         <div id="about">
           <About />
+        </div>
+        <div id="ecosystem">
+          <TechEcosystem />
         </div>
         <div id="services">
           <Services />
@@ -23,10 +27,10 @@ const Index = () => {
           <CaseStudies />
         </div>
         <div id="team">
-          <Team />
+          <TeamOrbs />
         </div>
         <div id="contact">
-          <Contact />
+          <ContactTerminal />
         </div>
       </main>
       <Footer />

@@ -1,12 +1,63 @@
-import { useState } from "react";
+import { useState, FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Terminal } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 const ContactTerminal = () => {
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    message: "",
+  });
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.email || !formData.message) {
+      toast({
+        title: "Transmission Failed",
+        description: "Please complete all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const response = await api.contact.submit(formData);
+      
+      if (response.success) {
+        toast({
+          title: "Message Transmitted",
+          description: response.message || "Your message has been received. We'll respond within 24 hours.",
+        });
+        
+        setFormData({ name: "", email: "", company: "", message: "" });
+      } else {
+        throw new Error(response.error || "Failed to send message");
+      }
+    } catch (error) {
+      toast({
+        title: "Transmission Error",
+        description: error instanceof Error ? error.message : "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
 
   return (
     <section className="py-32 relative overflow-hidden">
@@ -51,13 +102,17 @@ const ContactTerminal = () => {
 
               {/* Terminal content */}
               <div className="p-8 space-y-6 font-mono">
-                <form className="space-y-6">
+                <form className="space-y-6" onSubmit={handleSubmit}>
                   {/* Name input */}
                   <div className="space-y-2">
                     <label className="text-sm text-primary flex items-center gap-2">
                       <span className="text-secondary">$</span> IDENTITY_NAME
+                      <span className="text-destructive">*</span>
                     </label>
                     <Input
+                      required
+                      value={formData.name}
+                      onChange={(e) => handleChange('name', e.target.value)}
                       placeholder="Enter your designation..."
                       className={`bg-background/50 border-primary/20 focus:border-primary font-mono transition-all ${
                         focusedField === 'name' ? 'glow-primary' : ''
@@ -71,9 +126,13 @@ const ContactTerminal = () => {
                   <div className="space-y-2">
                     <label className="text-sm text-primary flex items-center gap-2">
                       <span className="text-secondary">$</span> COMM_CHANNEL
+                      <span className="text-destructive">*</span>
                     </label>
                     <Input
+                      required
                       type="email"
+                      value={formData.email}
+                      onChange={(e) => handleChange('email', e.target.value)}
                       placeholder="your@network.address"
                       className={`bg-background/50 border-primary/20 focus:border-primary font-mono transition-all ${
                         focusedField === 'email' ? 'glow-primary' : ''
@@ -89,6 +148,8 @@ const ContactTerminal = () => {
                       <span className="text-secondary">$</span> ORGANIZATION_ID
                     </label>
                     <Input
+                      value={formData.company}
+                      onChange={(e) => handleChange('company', e.target.value)}
                       placeholder="Your entity name..."
                       className={`bg-background/50 border-primary/20 focus:border-primary font-mono transition-all ${
                         focusedField === 'company' ? 'glow-primary' : ''
@@ -102,8 +163,12 @@ const ContactTerminal = () => {
                   <div className="space-y-2">
                     <label className="text-sm text-primary flex items-center gap-2">
                       <span className="text-secondary">$</span> MESSAGE_PAYLOAD
+                      <span className="text-destructive">*</span>
                     </label>
                     <Textarea
+                      required
+                      value={formData.message}
+                      onChange={(e) => handleChange('message', e.target.value)}
                       placeholder="Transmit your query..."
                       rows={6}
                       className={`bg-background/50 border-primary/20 focus:border-primary resize-none font-mono transition-all ${
@@ -117,11 +182,12 @@ const ContactTerminal = () => {
                   {/* Submit button */}
                   <Button
                     type="submit"
-                    className="w-full bg-primary hover:bg-primary/90 glow-primary transition-glow group font-mono text-base py-6 rounded-xl"
+                    disabled={isSubmitting}
+                    className="w-full bg-primary hover:bg-primary/90 glow-primary transition-glow group font-mono text-base py-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span className="text-secondary mr-2">{'>'}</span>
-                    TRANSMIT_MESSAGE
-                    <Send className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    {isSubmitting ? "TRANSMITTING..." : "TRANSMIT_MESSAGE"}
+                    <Send className={`ml-2 w-5 h-5 transition-transform ${isSubmitting ? 'animate-pulse' : 'group-hover:translate-x-1'}`} />
                   </Button>
                 </form>
 

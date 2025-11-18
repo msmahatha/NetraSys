@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "cd .. && bun run dev",
+    "dev:server": "bun run dev",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "cd .. && bun run build",
+    "build:server": "bun run build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

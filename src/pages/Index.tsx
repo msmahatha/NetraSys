@@ -7,11 +7,15 @@ import CaseStudies from "@/components/CaseStudies";
 import TeamOrbs from "@/components/TeamOrbs";
 import ContactTerminal from "@/components/ContactTerminal";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
+import CookieConsent from "@/components/CookieConsent";
 
 const Index = () => {
   return (
     <div className="min-h-screen">
+      <SEO />
       <Navigation />
+      <CookieConsent />
       <main>
         <HeroFuture />
         <div id="about">
